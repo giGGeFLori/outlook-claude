@@ -7,22 +7,54 @@
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <script src="msal-browser.min.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1f1f1f);--pane:light-dark(#f5f5f5,#292929);--ink:light-dark(#1b1b1b,#f0f0f0);--mute:light-dark(#616161,#adadad);--line:light-dark(#dcdcdc,#3d3d3d);--acc:#d9480f;--me:light-dark(#fff1e8,#4a2a17)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1f1f1f);--pane:light-dark(#f5f5f5,#292929);--ink:light-dark(#1b1b1b,#f0f0f0);--mute:light-dark(#616161,#adadad);--line:light-dark(#dcdcdc,#3d3d3d);--acc:#d9480f;--me:light-dark(#fff1e8,#4a2a17);--ok:#2f9e44;--new:#1971c2}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
 header{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
 header .s{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header .f{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar{display:flex;align-items:center;gap:8px;width:100%;padding:6px 12px;border:0;border-bottom:1px solid var(--line);background:var(--pane);font-size:12px;text-align:start;cursor:pointer}
+#bar[hidden],#ov[hidden],#log[hidden]{display:none}
+#bar .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar .c{color:var(--mute)}
+#ov{flex:1;overflow:auto;padding:6px 0}
+.row{display:flex;gap:8px;align-items:flex-start;width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;cursor:pointer}
+.row:hover,.row:focus-visible{background:var(--pane)}
+.row.cur{box-shadow:inset 3px 0 0 var(--acc)}
+.row .x{flex:1}
+.row .h{display:flex;gap:6px;font-weight:600}
+.row .h span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .h time{font-weight:400;font-size:11px;color:var(--mute);flex:none}
+.row .p{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;border:1.5px solid var(--mute)}
+.dot.laeuft{border-color:var(--acc);background:var(--acc);animation:pulse 1.2s ease-in-out infinite}
+.dot.neu{border-color:var(--new);background:var(--new)}
+.dot.rueckfrage{border-color:var(--acc);background:none;border-width:3px}
+.dot.erledigt{border-color:var(--ok);background:var(--ok)}
+@keyframes pulse{50%{opacity:.35}}
 #log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .hint{color:var(--mute);font-size:13px;margin:auto;text-align:center;padding:16px}
-.e{max-width:94%;padding:8px 10px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.quick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.quick button{border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:4px 10px;font-size:12.5px;color:var(--ink);cursor:pointer}
+.quick button:hover{border-color:var(--ink)}
+.e{max-width:94%;padding:8px 10px;border-radius:10px;overflow-wrap:anywhere}
+.e .tx{white-space:pre-wrap}
 .e.auftrag{align-self:flex-end;background:var(--me)}
 .e.antwort{align-self:flex-start;background:var(--pane);border:1px solid var(--line)}
+.e.wait{align-self:flex-start;color:var(--mute);font-size:12.5px;padding:4px 2px;display:flex;gap:8px;align-items:center}
+.e.wait i{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:pulse 1.2s ease-in-out infinite}
 .e .m{display:block;margin-top:4px;font-size:11px;color:var(--mute)}
 .e .m a{color:inherit}
 .b{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-inline-end:6px}
-.b.erledigt{border-color:#2f9e44;color:#2f9e44}.b.rueckfrage{border-color:var(--acc);color:var(--acc)}
+.b.erledigt{border-color:var(--ok);color:var(--ok)}.b.rueckfrage{border-color:var(--acc);color:var(--acc)}
+.draft{margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.draft .dh{padding:4px 8px;font-size:11px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+.draft .dt{padding:8px;white-space:pre-wrap;user-select:text}
+.draft .da{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px}
+.draft .da button{border:1px solid var(--line);border-radius:6px;background:var(--pane);padding:3px 9px;font-size:12.5px;cursor:pointer}
+.draft .da button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 form{border-top:1px solid var(--line);padding:8px 10px 6px}
 #chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#chips:empty{display:none}
 .chip{position:relative}.chip img{width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
@@ -33,21 +65,24 @@ form.drop .box{border-color:var(--acc)}
 #q{flex:1;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:15px;resize:none;min-height:38px;max-height:180px;padding:6px 0}
 #send{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;cursor:pointer}
 #send[disabled]{opacity:.4;cursor:default}
-#send:focus-visible,#q:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#send:focus-visible,#q:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 footer{display:flex;gap:8px;padding:2px 12px 8px;font-size:11px;color:var(--mute)}
 footer span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 footer button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 #err{display:none;margin:8px 12px 0;padding:8px 10px;border:1px solid var(--acc);border-radius:8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+@media (prefers-reduced-motion:reduce){.dot.laeuft,.e.wait i{animation:none}}
 </style>
 </head>
 <body>
 <header><div class="s" id="hs">Claude</div><div class="f" id="hf">Lade …</div></header>
+<button type="button" id="bar" hidden aria-expanded="false" aria-controls="ov"><span class="t" id="bt"></span><span class="c" id="bc">Alle Chats</span></button>
 <div id="err"></div>
+<div id="ov" hidden></div>
 <div id="log"><div class="hint">Wähle eine Mail aus.</div></div>
 <form id="form">
  <div id="chips"></div>
  <div class="box">
-  <textarea id="q" rows="1" placeholder="Was soll ich mit dieser Mail machen?" aria-label="Anweisung an Claude"></textarea>
+  <textarea id="q" rows="1" placeholder="Was soll ich mit dieser Mail machen?" aria-label="Nachricht an Claude"></textarea>
   <button id="send" type="submit" aria-label="Senden" title="Senden (Enter)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
  </div>
 </form>
@@ -56,15 +91,30 @@ footer button{border:0;background:none;color:inherit;font:inherit;text-decoratio
 {
 const CFG={clientId:"__CLIENT_ID__",tenant:"__TENANT_ID__",build:"__BUILD__"};
 const G="https://graph.microsoft.com/v1.0/me/drive/root:/Claude-Cockpit";
+const QUICK=["Antwort entwerfen","Kurz zusammenfassen","Anhänge ins DMS ablegen","To-do daraus machen"];
+const WAIT_MAX=30*60*1000;
 const $=id=>document.getElementById(id);
-let pca=null,mail=null,gen=0,file=[],local=[],tag="",imgs=[],busy=false,lastErr="";
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+let pca=null,mail=null,gen=0,file=[],local=[],tag="",imgs=[],busy=false,lastErr="",ovOpen=false,ovErr="";
+const convs=new Map();
+const mem={};
+const store={
+ get(k){try{const s=localStorage.getItem("cc."+k);if(s)return JSON.parse(s)}catch(e){}return mem[k]||{}},
+ set(k,v){const ks=Object.keys(v);for(const x of ks.slice(0,Math.max(0,ks.length-300)))delete v[x];mem[k]=v;try{localStorage.setItem("cc."+k,JSON.stringify(v))}catch(e){}}
+};
 const pad=n=>String(n).padStart(2,"0");
 const hm=t=>{const d=new Date(t);return isNaN(d)?"":pad(d.getHours())+":"+pad(d.getMinutes())+(d.toDateString()===new Date().toDateString()?"":" · "+pad(d.getDate())+"."+pad(d.getMonth()+1)+".")};
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+pad(s%60)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SUFFIX=/\s*\[Fortsetzung zum selben Mailverlauf[^\]]*\]\s*$/;
+const DRAFT=/\[\[ENTWURF\]\]([\s\S]*?)\[\[\/ENTWURF\]\]/gi;
+const plain=t=>String(t||"").replace(SUFFIX,"").replace(DRAFT,"(Entwurf)").replace(/\s+/g," ").trim();
 function fail(where,e){
  lastErr=where+": "+((e&&(e.errorCode||e.code))||"")+" "+((e&&(e.errorMessage||e.message))||e);
  const x=$("err");x.textContent="Fehler ("+where+"). Bitte diesen Text an Claude im Projekt schicken:\n"+lastErr;x.style.display="block";
 }
 const ok=()=>{$("err").style.display="none"};
+const say=t=>{$("st").textContent=t};
 async function token(){
  if(!pca)pca=await msal.createNestablePublicClientApplication({auth:{clientId:CFG.clientId,authority:"https://login.microsoftonline.com/"+CFG.tenant}});
  const req={scopes:["Files.ReadWrite"]};
@@ -86,29 +136,97 @@ function read(){
  let rest="";try{rest=Office.context.mailbox.convertToRestId(it.itemId,Office.MailboxEnums.RestVersion.v2_0)}catch(e){}
  const f=it.from||it.sender||{};
  return {id:rest,uri:rest?"mail:///messages/"+encodeURIComponent(rest):"",internetMessageId:it.internetMessageId||"",conversationId:it.conversationId,convKey:convKey(it.conversationId),
-  betreff:it.subject||"",von:f.displayName||"",vonAdresse:f.emailAddress||"",an:(it.to||[]).map(x=>x.emailAddress),
+  betreff:it.subject||"",von:f.displayName||"",vonAdresse:f.emailAddress||"",an:(it.to||[]).map(x=>x.emailAddress),cc:(it.cc||[]).map(x=>x.emailAddress),
   empfangen:it.dateTimeCreated?new Date(it.dateTimeCreated).toISOString():"",
   anhaenge:(it.attachments||[]).filter(a=>!a.isInline).map(a=>({name:a.name,groesse:a.size}))};
 }
 const body=()=>new Promise(res=>{try{Office.context.mailbox.item.body.getAsync(Office.CoercionType.Text,r=>res(r.status===Office.AsyncResultStatus.Succeeded?String(r.value||"").replace(/\n{3,}/g,"\n\n").slice(0,12000):""))}catch(e){res("")}});
+
+/* Ein Chat = alle Einträge zu einem Mailverlauf. */
+const entries=()=>{const ids=new Set(file.map(e=>e.id+"|"+e.typ));return file.concat(local.filter(e=>!ids.has(e.id+"|auftrag")))};
+const answerOf=e=>e.auftragId||String(e.id||"").split("__")[0];
+function pendingOf(list){
+ const last=new Map();
+ for(const e of list)if(e.typ==="antwort")last.set(answerOf(e),e);
+ let p=null;
+ for(const e of list)if(e.typ!=="antwort"&&e.status!=="fehler"){const a=last.get(e.id);if(!a||a.status==="offen")p=e}
+ return p;
+}
+function stateOf(list,key){
+ if(!list.length)return "erledigt";
+ const p=pendingOf(list),lastE=list[list.length-1],seen=store.get("seen")[key]||"";
+ const lastA=[...list].reverse().find(e=>e.typ==="antwort");
+ if(lastA&&lastA.status==="rueckfrage"&&lastE===lastA)return "rueckfrage";
+ if(p&&Date.now()-new Date(p.zeit)<WAIT_MAX)return "laeuft";
+ if(lastA&&String(lastA.zeit)>seen)return "neu";
+ return "erledigt";
+}
+function openReply(text,all){
+ const html=esc(text.trim()).split(/\n{2,}/).map(p=>"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("");
+ try{const it=Office.context.mailbox.item;(all?it.displayReplyAllForm:it.displayReplyForm).call(it,{htmlBody:html});say("Antwort in Outlook geöffnet. Senden musst du selbst.");ok()}
+ catch(e){fail("Antwort öffnen",e)}
+}
+async function copy(text,btn){
+ try{await navigator.clipboard.writeText(text)}
+ catch(e){const t=el("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(x){}t.remove()}
+ const o=btn.textContent;btn.textContent="Kopiert";setTimeout(()=>{btn.textContent=o},1500);
+}
+function draftCard(text){
+ const d=el("div","draft");
+ d.appendChild(el("div","dh","Antwortentwurf"));
+ d.appendChild(el("div","dt",text.trim()));
+ const a=el("div","da");
+ const multi=mail&&(mail.an.length+mail.cc.length)>1;
+ const b1=el("button",multi?"":"pri","Antworten");b1.type="button";b1.onclick=()=>openReply(text,false);
+ const b2=el("button",multi?"pri":"","Allen antworten");b2.type="button";b2.onclick=()=>openReply(text,true);
+ const b3=el("button","","Kopieren");b3.type="button";b3.onclick=()=>copy(text.trim(),b3);
+ a.append(...(multi?[b2,b1,b3]:[b1,b2,b3]));d.appendChild(a);
+ return d;
+}
+function fill(d,text){
+ let pos=0,m;DRAFT.lastIndex=0;
+ const txt=s=>{s=s.trim();if(s)d.appendChild(el("div","tx",s))};
+ while((m=DRAFT.exec(text))){txt(text.slice(pos,m.index));d.appendChild(draftCard(m[1]));pos=m.index+m[0].length}
+ txt(text.slice(pos));
+}
 function render(){
- const log=$("log"),ids=new Set(file.map(e=>e.id+"|"+e.typ));
- const all=file.concat(local.filter(e=>!ids.has(e.id+"|auftrag")));
+ const log=$("log");
  log.textContent="";
- if(!mail){log.innerHTML='<div class="hint">Wähle eine Mail aus.</div>';return}
- if(!all.length){log.innerHTML='<div class="hint">Zu diesem Mailverlauf gibt es noch nichts. Schreib oder diktier unten, was zu tun ist.</div>';return}
+ if(!mail){log.appendChild(el("div","hint","Wähle eine Mail aus."));return}
+ const all=entries();
+ if(!all.length){
+  const h=el("div","hint","Neuer Chat zu dieser Mail. Schreib oder diktier unten, was zu tun ist.");
+  const q=el("div","quick");
+  for(const t of QUICK){const b=el("button","",t);b.type="button";b.onclick=()=>send(t);q.appendChild(b)}
+  h.appendChild(q);log.appendChild(h);return;
+ }
  for(const e of all){
-  const d=document.createElement("div");d.className="e "+(e.typ==="antwort"?"antwort":"auftrag");
-  d.appendChild(document.createTextNode(e.text||""));
-  const m=document.createElement("span");m.className="m";
+  const d=el("div","e "+(e.typ==="antwort"?"antwort":"auftrag"));
+  if(e.typ==="antwort")fill(d,String(e.text||""));else d.appendChild(el("div","tx",String(e.text||"").replace(SUFFIX,"")));
+  const m=el("span","m");
   if(e.typ==="antwort"){
-   if(e.status){const b=document.createElement("span");b.className="b "+e.status;b.textContent=e.status==="rueckfrage"?"Rückfrage":e.status;m.appendChild(b)}
-   if(e.thread_titel){if(/^https:\/\//.test(e.thread_link||"")){const a=document.createElement("a");a.href=e.thread_link;a.target="_blank";a.rel="noopener";a.textContent=e.thread_titel;m.appendChild(a)}else m.appendChild(document.createTextNode(e.thread_titel))}
+   if(e.status&&e.status!=="offen"){m.appendChild(el("span","b "+e.status,e.status==="rueckfrage"?"Rückfrage":e.status))}
+   if(e.thread_titel){if(/^https:\/\//.test(e.thread_link||"")){const a=el("a","",e.thread_titel);a.href=e.thread_link;a.target="_blank";a.rel="noopener";m.appendChild(a)}else m.appendChild(document.createTextNode(e.thread_titel))}
    m.appendChild(document.createTextNode(" "+hm(e.zeit)));
-  }else m.textContent=hm(e.zeit)+" · "+(e.status||"gesendet")+((e.bilder||[]).length?" · "+e.bilder.length+" Bild":"");
+  }else m.textContent=hm(e.zeit)+((e.bilder||[]).length?" · "+e.bilder.length+" Bild":"");
   d.appendChild(m);log.appendChild(d);
  }
+ const p=pendingOf(all);
+ if(p){
+  const w=el("div","e wait");
+  if(Date.now()-new Date(p.zeit)<WAIT_MAX){w.appendChild(el("i"));const s=el("span","","");s.id="wait";s.dataset.t=p.zeit;w.appendChild(s)}
+  else w.appendChild(el("span","","Noch keine Antwort auf die Nachricht von "+hm(p.zeit)+"."));
+  log.appendChild(w);tick();
+ }
+ const seen=store.get("seen"),lastZ=all.reduce((z,e)=>String(e.zeit||"")>z?String(e.zeit):z,"");
+ if(lastZ>(seen[mail.convKey]||"")){seen[mail.convKey]=lastZ;store.set("seen",seen);bar()}
  log.scrollTop=log.scrollHeight;
+}
+function tick(){
+ const s=$("wait");if(!s)return;
+ const ms=Date.now()-new Date(s.dataset.t);
+ if(ms>=WAIT_MAX){render();return}
+ s.textContent="Claude arbeitet · "+dur(ms);
 }
 async function pull(force){
  if(!mail||document.hidden)return;
@@ -122,27 +240,88 @@ async function pull(force){
   if(j.cTag===tag&&!force)return;
   const c=await (await fetch(j["@microsoft.graph.downloadUrl"])).json();
   if(g!==gen)return;
-  tag=j.cTag;file=Array.isArray(c.eintraege)?c.eintraege:[];render();ok();
+  tag=j.cTag;file=Array.isArray(c.eintraege)?c.eintraege:[];render();ok();scan();
  }catch(e){if(g===gen)fail("Verlauf laden",e)}
 }
+
+/* Übersicht über alle Chats (andere Mails laufen parallel weiter). */
+async function scan(){
+ if(document.hidden)return;
+ try{
+  const r=await gfetch("/verlauf:/children?$top=200&$select=name,cTag,lastModifiedDateTime,@microsoft.graph.downloadUrl");
+  if(r.status===404){convs.clear();bar();return}
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const items=((await r.json()).value||[]).filter(x=>/\.json$/.test(x.name)&&!/^TEST_/.test(x.name))
+   .sort((a,b)=>String(b.lastModifiedDateTime).localeCompare(String(a.lastModifiedDateTime))).slice(0,15);
+  const keep=new Set();
+  await Promise.all(items.map(async x=>{
+   keep.add(x.name);const old=convs.get(x.name);
+   if(old&&old.cTag===x.cTag)return;
+   const u=x["@microsoft.graph.downloadUrl"];
+   const c=await (u?await fetch(u):await gfetch("/verlauf/"+encodeURIComponent(x.name)+":/content")).json();
+   convs.set(x.name,{cTag:x.cTag,mod:x.lastModifiedDateTime,key:x.name.replace(/\.json$/,""),betreff:c.betreff||"",list:Array.isArray(c.eintraege)?c.eintraege:[]});
+  }));
+  for(const k of [...convs.keys()])if(!keep.has(k))convs.delete(k);
+  ovErr="";bar();
+ }catch(e){ovErr=String((e&&e.message)||e)}
+}
+function bar(){
+ const rows=[...convs.values()].sort((a,b)=>String(b.mod).localeCompare(String(a.mod)));
+ const b=$("bar");
+ if(!rows.length){b.hidden=true;$("ov").hidden=true;ovOpen=false;$("log").hidden=false;return}
+ const n={laeuft:0,neu:0,rueckfrage:0};
+ for(const c of rows){c.state=stateOf(c.list,c.key);if(c.state in n&&!(mail&&mail.convKey===c.key&&c.state==="neu"))n[c.state]++}
+ const parts=[];
+ if(n.laeuft)parts.push(n.laeuft+(n.laeuft===1?" läuft":" laufen"));
+ if(n.neu)parts.push(n.neu+(n.neu===1?" neue Antwort":" neue Antworten"));
+ if(n.rueckfrage)parts.push(n.rueckfrage+(n.rueckfrage===1?" Rückfrage":" Rückfragen"));
+ $("bt").textContent=parts.join(" · ")||"Nichts offen";
+ $("bc").textContent=ovOpen?"Schließen":"Alle Chats ("+rows.length+")";
+ b.hidden=false;b.setAttribute("aria-expanded",String(ovOpen));
+ const ov=$("ov");ov.hidden=!ovOpen;$("log").hidden=ovOpen;
+ if(!ovOpen)return;
+ ov.textContent="";
+ const label={laeuft:"läuft",neu:"neue Antwort",rueckfrage:"Rückfrage",erledigt:"erledigt"};
+ for(const c of rows){
+  const lastE=c.list[c.list.length-1]||{};
+  const r=el("button","row"+(mail&&mail.convKey===c.key?" cur":""));r.type="button";
+  const dot=el("span","dot "+c.state);dot.title=label[c.state];dot.setAttribute("aria-label",label[c.state]);
+  const x=el("div","x"),h=el("div","h");
+  h.appendChild(el("span","",c.betreff||plain((c.list[0]||{}).text)||"(ohne Betreff)"));h.appendChild(el("time","",hm(lastE.zeit||c.mod)));
+  x.appendChild(h);x.appendChild(el("div","p",(lastE.typ==="antwort"?"Claude: ":"Du: ")+plain(lastE.text).slice(0,120)));
+  r.append(dot,x);r.onclick=()=>openConv(c);ov.appendChild(r);
+ }
+}
+function openConv(c){
+ ovOpen=false;bar();
+ if(mail&&mail.convKey===c.key)return;
+ const id=store.get("items")[c.key];
+ if(!id){say("Bitte diese Mail in Outlook auswählen: "+(c.betreff||"(ohne Betreff)"));return}
+ try{Office.context.mailbox.displayMessageForm(id);say("Mail geöffnet: "+(c.betreff||""))}catch(e){fail("Mail öffnen",e)}
+}
+$("bar").onclick=()=>{ovOpen=!ovOpen;bar();if(ovOpen)scan()};
+
 function change(){
  gen++;file=[];local=[];tag="";
  try{mail=read()}catch(e){mail=null;fail("Mail lesen",e)}
+ if(mail){try{const it=store.get("items");it[mail.convKey]=Office.context.mailbox.item.itemId;store.set("items",it)}catch(e){}}
  $("hs").textContent=mail?mail.betreff||"(ohne Betreff)":"Claude";
  $("hf").textContent=mail?(mail.von||mail.vonAdresse):"Keine Mail ausgewählt";
+ ovOpen=false;bar();
  render();pull(true);
 }
 function chips(){
  const c=$("chips");c.textContent="";
- imgs.forEach((f,i)=>{const d=document.createElement("div");d.className="chip";const im=document.createElement("img");im.src=URL.createObjectURL(f);im.alt="Bild "+(i+1);const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label","Bild entfernen");x.onclick=()=>{imgs.splice(i,1);chips()};d.append(im,x);c.appendChild(d)});
+ imgs.forEach((f,i)=>{const d=el("div","chip");const im=el("img");im.src=URL.createObjectURL(f);im.alt="Bild "+(i+1);const x=el("button","","×");x.type="button";x.setAttribute("aria-label","Bild entfernen");x.onclick=()=>{imgs.splice(i,1);chips()};d.append(im,x);c.appendChild(d)});
 }
 function add(list){for(const f of list)if(f&&f.type&&f.type.startsWith("image/"))imgs.push(f);chips()}
-async function send(){
- const text=$("q").value.trim();
+async function send(preset){
+ const typed=typeof preset!=="string";
+ const text=(typed?$("q").value:preset).trim();
  if(busy||!text)return;
- if(!mail){$("st").textContent="Bitte zuerst eine Mail auswählen.";return}
- busy=true;$("send").disabled=true;$("st").textContent="Sende …";
- const m=mail,pics=imgs.slice(),d=new Date();
+ if(!mail){say("Bitte zuerst eine Mail auswählen.");return}
+ busy=true;$("send").disabled=true;say("Sende …");
+ const m=mail,pics=typed?imgs.slice():[],d=new Date(),before=entries();
  const id=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${Math.random().toString(36).slice(2,6)}`;
  try{
   const txt=await body(),names=[];
@@ -150,12 +329,21 @@ async function send(){
    const ext=((p.type.split("/")[1]||"png").replace(/[^a-z0-9]/gi,"")||"png").toLowerCase();
    const n=`${id}_bild${i+1}.${ext}`;await put(n,p,p.type);names.push(n);
   }
-  await put(id+".json",JSON.stringify({id,erstellt:d.toISOString(),quelle:"outlook-addin",anweisung:text,bilder:names,mail:{...m,text:txt}},null,1),"application/json");
-  local.push({id,typ:"auftrag",zeit:d.toISOString(),text,bilder:names,status:"gesendet"});
-  $("q").value="";$("q").style.height="auto";imgs=[];chips();
-  $("st").textContent="Gesendet "+hm(Date.now())+" ("+((Date.now()-d)/1000).toFixed(1)+" s)";ok();
-  if(m===mail)render();
- }catch(e){fail("Senden",e);$("st").textContent="Nicht gesendet."}
+  /* Folgenachricht im selben Verlauf: der bisherigen Aufgabe im Projekt zuordnen. */
+  const prev=[...before].reverse().find(e=>e.typ==="antwort"&&e.thread_titel);
+  const first=before.find(e=>e.typ!=="antwort");
+  let bezug=null,anweisung=text;
+  if(before.length){
+   bezug={ersterAuftrag:first?first.id:"",thread_titel:prev?prev.thread_titel:"",thread_link:prev?prev.thread_link||"":"",
+    chat:before.slice(-8).map(e=>({typ:e.typ==="antwort"?"antwort":"auftrag",zeit:e.zeit,text:String(e.text||"").replace(SUFFIX,"").slice(0,1500)}))};
+   anweisung+="\n\n[Fortsetzung zum selben Mailverlauf"+(prev?", bisher bearbeitet in „"+prev.thread_titel+"“"+(prev.thread_link?" "+prev.thread_link:""):first?", erster Auftrag "+first.id:"")+"]";
+  }
+  await put(id+".json",JSON.stringify({id,erstellt:d.toISOString(),quelle:"outlook-addin",anweisung,bezug,bilder:names,mail:{...m,text:txt}},null,1),"application/json");
+  if(typed){$("q").value="";$("q").style.height="auto";imgs=[];chips()}
+  say("Gesendet "+hm(Date.now())+" ("+((Date.now()-d)/1000).toFixed(1)+" s)");ok();
+  if(m===mail){local.push({id,typ:"auftrag",zeit:d.toISOString(),text,bilder:names,status:"gesendet"});render()}
+  scan();
+ }catch(e){fail("Senden",e);say("Nicht gesendet.")}
  finally{busy=false;$("send").disabled=false}
 }
 $("form").addEventListener("submit",e=>{e.preventDefault();send()});
@@ -169,14 +357,18 @@ fm.addEventListener("drop",e=>{e.preventDefault();fm.classList.remove("drop");ad
 $("diag").onclick=()=>{
  let d="Build "+CFG.build;
  try{const x=Office.context;d+=" | "+x.diagnostics.host+" "+x.diagnostics.platform+" "+x.diagnostics.version+" | NAA "+x.requirements.isSetSupported("NestedAppAuth","1.1")+" | Mailbox1.5 "+x.requirements.isSetSupported("Mailbox","1.5")}catch(e){d+=" | "+e}
+ d+=" | Chats "+convs.size;
+ if(ovErr)d+=" | Übersicht: "+ovErr;
  if(lastErr)d+=" | Letzter Fehler: "+lastErr;
  const x=$("err");x.textContent=d;x.style.display="block";
 };
 Office.onReady(()=>{
  try{Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged,change)}catch(e){}
- change();
+ change();scan();
  setInterval(()=>pull(false),4000);
- document.addEventListener("visibilitychange",()=>pull(false));
+ setInterval(scan,20000);
+ setInterval(tick,1000);
+ document.addEventListener("visibilitychange",()=>{pull(false);scan()});
 });
 }
 </script>
